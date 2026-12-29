@@ -1,0 +1,46 @@
+{
+  "name": "dsh-opencode-mobile-bridge",
+  "version": "0.3.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/mobile.test.mjs && node tests/static-checks.mjs && node tests/interaction-unit.mjs && node tests/management-unit.mjs"
+  },
+  "description": "Pair the official OpenCode Mobile app with DeepSeek Harness and control DSH sessions from your phone on the same network.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "vendor",
+    "cordis.patch.yml",
+    "locale",
+    "docs/DETAIL.md",
+    "KNOWN_ISSUES.md",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "license": "MIT"
+}

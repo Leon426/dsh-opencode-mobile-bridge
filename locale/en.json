@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OpenCode mobile bridge",
+    "description": "Pair the official OpenCode Mobile app with this DeepSeek Harness over your local network. Open this plugin's detail page to see the pairing QR code. From the phone you can list sessions, read replies, tool calls and images, send text and images, watch answers stream in live, stop a running turn and answer permission approvals and questions. Internet tunnels, voice calls and phone push notifications are not included.",
+    "detail": "docs/DETAIL.md"
+  }
+}
