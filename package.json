@@ -1,6 +1,6 @@
 {
   "name": "dsh-opencode-mobile-bridge",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "scripts": {
     "test": "node tests/mobile.test.mjs && node tests/static-checks.mjs && node tests/interaction-unit.mjs && node tests/management-unit.mjs"

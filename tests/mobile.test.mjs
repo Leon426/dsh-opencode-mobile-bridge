@@ -136,7 +136,7 @@ test('authenticated mobile HTTP routes', async t => {
   assert.deepEqual((await api('/config'))[0].info.model, { providerID: 'p', model: 'm', variant: 'high' })
 })
 
-test('project access follows the device and durable DSH workspace, never a phone-supplied cwd', async t => {
+test('file access follows durable DSH workspace membership, never the last session or a phone-supplied cwd', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'bridge-policy-'))
   const project = join(dir, 'project')
   const other = join(dir, 'private')
@@ -177,16 +177,23 @@ test('project access follows the device and durable DSH workspace, never a phone
   const api = await start()
   const read = folder => '/fs/read/item.txt?location[directory]=' + encodeURIComponent(folder)
   const desktop = '/session/' + (await import('../lib/wire.js')).extSessionId('desktop')
-  await api(read(project), 403)
+  // A freshly paired credential can read the workspace's root-session directory
+  // without first opening that session.
+  assert.equal(await api(read(project), 200), 'fixture')
+  assert.equal(await api(read(project), 200, 'two'), 'fixture')
+  await api(read(other), 403)
   await api(desktop, 200)
   assert.equal(await api(read(project), 200), 'fixture')
-  await api(read(project), 403, 'two')
-  await api(read(other), 403)
   await api('/fs/find?location[directory]=' + encodeURIComponent(project), 200)
   await api('/experimental/machine/file/list?path=' + encodeURIComponent('win:' + other), 403)
+  if (process.platform === 'win32') {
+    assert.equal(await api('/fs/read/item.txt?location[directory]=' + encodeURIComponent('C:\\' + project), 200), 'fixture')
+    assert.equal(await api('/fs/read/item.txt?location[directory]=' + encodeURIComponent('/C:' + project.slice(2)), 200), 'fixture')
+  }
   const created = await api('/session', 200, 'one', { id: 'mobile', location: { directory: other } })
+  await api('/session/' + created.data.id, 200, 'one')
   await api(read(other), 403)
-  await api(read(project), 403)
+  assert.equal(await api(read(project), 200, 'one'), 'fixture')
   const restarted = await start([extra])
   await restarted('/session/' + created.data.id, 200)
   await restarted(read(other), 403)

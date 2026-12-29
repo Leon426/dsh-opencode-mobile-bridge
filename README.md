@@ -23,7 +23,7 @@ This community plugin implements part of the OpenCode Mobile V2 protocol. It run
 
 You'll need a computer running DeepSeek Harness and a phone with OpenCode Mobile on the same trusted Wi-Fi. The plugin was tested with DSH `0.4.0-rc.1`. No build or npm install is required.
 
-1. Open the [latest release](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/latest). Under **Assets**, download and extract the ZIP whose name starts with `dsh-opencode-mobile-bridge-v`. Skip the auto-generated `Source code` archives. [Download the v0.3.0 plugin ZIP directly](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/download/v0.3.0/dsh-opencode-mobile-bridge-v0.3.0.zip)
+1. Open the [latest release](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/latest). Under **Assets**, download and extract the ZIP whose name starts with `dsh-opencode-mobile-bridge-v`. Skip the auto-generated `Source code` archives. [Download the v0.3.1 plugin ZIP directly](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/download/v0.3.1/dsh-opencode-mobile-bridge-v0.3.1.zip)
 2. In DSH, open **Plugins → Add plugin**. Select the extracted **dsh-opencode-mobile-bridge** folder containing `package.json` and `cordis.patch.yml`. Enable the plugin and restart DSH if prompted.
 3. Open **Plugins → OpenCode mobile bridge → Phone pairing**. In OpenCode Mobile, scan the QR code or paste the pairing link. Each code works once and expires after five minutes by default.
 4. Open an existing conversation and send a short message. The reply should appear on both devices. If the list is empty, send a message in a root session on the computer first.
@@ -47,7 +47,7 @@ While a phone has a live event connection, the bridge routes root-session approv
 
 ### Which files a phone can read
 
-The bridge tracks the most recently opened session details or first page of messages separately for each pairing. Automatic access covers that session's directory only when the root session is unarchived, belongs to a registered DSH workspace and sits within its project directory. Drive roots and the user's home directory are excluded from automatic grants.
+The bridge checks the `location[directory]` in each file request. Automatic access covers a session directory only when the root session is unarchived, belongs to a registered DSH workspace and sits within its project directory. The grant no longer depends on which session the phone opened most recently. Drive roots and the user's home directory are excluded from automatic grants.
 
 Creating a session on the phone or selecting a folder does not grant file access. The folder picker can still show directory names elsewhere. **Every paired phone can read additional directories listed in `fileRoots`.** These rules apply to direct file access through the bridge. DSH tools follow their own permissions.
 
@@ -76,7 +76,7 @@ Override the plugin's `config` values in DSH. See [cordis.patch.yml](cordis.patc
 | --- | --- |
 | Pairing fails | Refresh the code. Check Wi-Fi isolation, the advertised address and inbound firewall access to the configured port. |
 | Unauthorized after restart | Scan a new code. Credentials are held in memory. |
-| File access returns 403 | Reopen the intended workspace session. Background refreshes can change which session the bridge considers current. |
+| File preview says the device's password was rejected | The mobile app shows this message for both 401 and 403. Make sure the file is inside an unarchived root-session directory of a registered DSH workspace, or add its directory to `fileRoots`. Scan a new code after restarting or reloading DSH. |
 | Delete returns 409 | Archive the session while DSH holds its write handle. Retry deletion after the handle is released. |
 | A command or model option is missing | Open a root session in the same directory. Reasoning levels depend on the model provider. |
 

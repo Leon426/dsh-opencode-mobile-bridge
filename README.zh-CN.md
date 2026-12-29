@@ -23,7 +23,7 @@
 
 电脑需要安装 DeepSeek Harness，手机需要安装 OpenCode Mobile。请让两台设备连接同一可信 Wi-Fi。插件已在 DSH `0.4.0-rc.1` 上联调，无需编译或运行 `npm install`。
 
-1. 打开 [最新 Release](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/latest)，在 **Assets** 中下载插件包并解压。请选择以 `dsh-opencode-mobile-bridge-v` 开头的 ZIP，跳过 GitHub 自动生成的 `Source code` 压缩包。[直接下载 v0.3.0 插件 ZIP](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/download/v0.3.0/dsh-opencode-mobile-bridge-v0.3.0.zip)
+1. 打开 [最新 Release](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/latest)，在 **Assets** 中下载插件包并解压。请选择以 `dsh-opencode-mobile-bridge-v` 开头的 ZIP，跳过 GitHub 自动生成的 `Source code` 压缩包。[直接下载 v0.3.1 插件 ZIP](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/download/v0.3.1/dsh-opencode-mobile-bridge-v0.3.1.zip)
 2. 在 DSH 中打开 **插件 → 添加插件**，选择解压后的 **dsh-opencode-mobile-bridge** 文件夹，确认其中包含 `package.json` 和 `cordis.patch.yml`。启用插件，如有提示则重启 DSH。
 3. 打开 **插件 → OpenCode 手机桥接 → 手机配对**，用 OpenCode Mobile 扫码或粘贴配对链接。配对码只能使用一次，默认 5 分钟有效。
 4. 打开一条已有会话，发送一条短消息。手机和电脑上都应能看到回复。如果列表为空，先在电脑端的根会话里发送一条消息。
@@ -47,7 +47,7 @@
 
 ### 手机能读取哪些文件？
 
-桥接按配对凭据分别记录当前会话，以最近打开的会话详情或首屏消息为准。只有未归档的根会话已关联 DSH 工作区，且会话目录位于该工作区的项目目录内，才会自动开放这个会话目录。系统盘等磁盘的根目录和用户主目录不会自动开放。
+桥接按文件请求中的 `location[directory]` 校验权限：该目录必须是某个未归档根会话的会话目录，且该会话已关联 DSH 工作区、目录位于该工作区的项目目录内。自动授权不再取决于手机最近打开了哪个会话。系统盘等磁盘的根目录和用户主目录不会自动开放。
 
 在手机上新建会话或选择文件夹不会授予读取权限。目录选择器仍可显示其他位置的子目录名。**所有已配对手机都能读取 `fileRoots` 中额外授权的目录。** 这些规则只约束桥接提供的直接文件访问，DSH 工具仍遵循自身权限。
 
@@ -76,7 +76,7 @@
 | --- | --- |
 | 扫码后无法连接 | 刷新二维码，检查 Wi-Fi 是否开启设备隔离、配对地址是否正确，以及电脑防火墙是否允许该端口入站。 |
 | 重启后提示未授权 | 凭据仅保存在内存中，请重新扫码。 |
-| 文件读取返回 403 | 重新打开目标工作区的会话。后台刷新可能改变桥接识别的当前会话。 |
+| 文件预览提示“服务器未接受此设备的密码” | 手机 App 会把 403 和 401 都显示成这句话。确认文件位于已关联 DSH 工作区的未归档根会话目录内，其他目录需加入 `fileRoots`；若刚重启或重载过 DSH，请重新扫码。 |
 | 删除会话返回 409 | DSH 仍占用写入句柄时，可先归档，等句柄释放后再删除。 |
 | 命令为空或没有推理档位 | 在同目录打开一个根会话。可选推理档位取决于模型提供方。 |
 
