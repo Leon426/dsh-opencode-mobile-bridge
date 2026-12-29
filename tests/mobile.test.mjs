@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, writeFile, symlink, rm, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { randomUUID } from 'node:crypto'
+import { createECDH, randomUUID } from 'node:crypto'
 import { OpenCodeBridge } from '../lib/bridge.js'
 
 test('authenticated mobile HTTP routes', async t => {
@@ -134,6 +134,27 @@ test('authenticated mobile HTTP routes', async t => {
   assert.equal(killed, id)
   assert.deepEqual((await api('/model')).data.map(m => m.variants), [[{ id: 'high' }], []])
   assert.deepEqual((await api('/config'))[0].info.model, { providerID: 'p', model: 'm', variant: 'high' })
+
+  const notifyURL = 'https://opencode-notify-relay.anomalyco.workers.dev/v2/notify/test_token'
+  const phone = createECDH('prime256v1')
+  phone.generateKeys()
+  const ref = randomUUID()
+  const paired = await api('/rpc/mobile-notifications/pair', {
+    input: { callbackURL: notifyURL, ref, publicKey: phone.getPublicKey('base64') },
+  })
+  assert.equal(Buffer.from(paired.output.publicKey, 'base64').length, 65)
+  await api('/rpc/mobile-notifications/pair', {
+    input: { callbackURL: 'https://evil.example/v2/notify/x', ref, publicKey: phone.getPublicKey('base64') },
+  }, 400)
+  const plugins = await api('/plugin')
+  assert.equal(plugins.data[0].id, 'opencode-notify-callback')
+  assert.equal(plugins.data[0].state.status, 'active')
+  await api(s, { metadata: { notification: { always: true, callbackURL: notifyURL } } }, 204, {}, 'PATCH')
+  assert.deepEqual((await api(s)).data.metadata, { notification: { always: true, callbackURL: notifyURL } })
+  await api(s, { metadata: {} }, 204, {}, 'PATCH')
+  assert.equal((await api(s)).data.metadata, undefined)
+  await api(s + '/prompt', { text: 'notify me', metadata: { notification: { callbackURL: notifyURL } } })
+  assert.equal(bridge.push.pending.has(id), true)
 })
 
 test('file access follows durable DSH workspace membership, never the last session or a phone-supplied cwd', async t => {

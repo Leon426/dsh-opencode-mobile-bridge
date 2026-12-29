@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "OpenCode 手机桥接",
-    "description": "让官方 OpenCode Mobile 在同一网络下配对并操控这台电脑上的 DeepSeek Harness。打开本插件详情页即可看到配对二维码；手机端可以查看会话、回复、工具调用和图片，发送文字与图片，实时观看回答、中断任务，并处理权限审批与提问。暂不支持公网隧道、语音通话和手机端推送。",
+    "description": "让官方 OpenCode Mobile 在同一网络下配对并操控这台电脑上的 DeepSeek Harness。打开本插件详情页即可看到配对二维码；手机端可以查看会话、回复、工具调用和图片，发送文字与图片，实时观看回答、中断任务，处理权限审批与提问，并支持回合通知、Server Details 和 Markdown / JSON 会话导出。暂不支持公网隧道和语音通话。",
     "detail": "docs/DETAIL.md"
   }
 }

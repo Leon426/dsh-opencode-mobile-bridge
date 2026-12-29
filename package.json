@@ -1,9 +1,9 @@
 {
   "name": "dsh-opencode-mobile-bridge",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "scripts": {
-    "test": "node tests/mobile.test.mjs && node tests/static-checks.mjs && node tests/interaction-unit.mjs && node tests/management-unit.mjs"
+    "test": "node tests/mobile.test.mjs && node tests/push-unit.mjs && node tests/details-export-unit.mjs && node tests/static-checks.mjs && node tests/interaction-unit.mjs && node tests/management-unit.mjs"
   },
   "description": "Pair the official OpenCode Mobile app with DeepSeek Harness and control DSH sessions from your phone on the same network.",
   "type": "module",

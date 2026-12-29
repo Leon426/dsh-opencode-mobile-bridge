@@ -14,7 +14,7 @@
 
 Scan a QR code to follow a DeepSeek Harness (DSH) session from the official OpenCode Mobile app. Watch replies stream in, inspect tool calls, send a follow-up, or approve a request while you're away from your desk.
 
-This community plugin implements part of the OpenCode Mobile V2 protocol. It runs inside DSH on your computer. DSH handles model requests and tool execution using your existing configuration. The plugin is independent of DeepSeek and OpenCode.
+This community plugin implements part of the OpenCode Mobile V2 protocol. It runs inside DSH on your computer. DSH handles model requests and tool execution using your existing configuration. The plugin is independent of DeepSeek and OpenCode. When phone notifications are enabled, notification titles and bodies travel through the official OpenCode notification relay and Apple/Google push services; the full conversation is not uploaded to them.
 
 > [!IMPORTANT]
 > Pair only on a trusted network. The default listener uses unencrypted HTTP on all IPv4 interfaces. A paired phone can read conversations, send instructions and approve tools. Keep QR codes and pairing links private.
@@ -40,6 +40,9 @@ The backup pairing page is available at [127.0.0.1:4196](http://127.0.0.1:4196/)
 | Files | Upload attachments, search files and folders with `@`, and read files in authorized directories. PDF interpretation depends on DSH and your model. |
 | Models and agents | Switch models, select a reasoning level when available, change the primary agent preset and run supported slash commands. |
 | Background work | View session goals and jobs, inspect Bash or PowerShell output, stop a task or detach an eligible foreground task. |
+| Notifications | Receive native OpenCode Mobile notifications when a turn finishes, fails or is interrupted, with Always Notify support. An HTTPS connection enables encrypted previews and tap-to-open. |
+| Server details | Inspect DSH MCP servers and saved accounts under Settings → Developer → Server Details, and reconnect or sign in to MCP servers. |
+| Session export | Export a conversation as Markdown or JSON from the session menu. |
 
 ### Where approvals appear
 
@@ -52,6 +55,26 @@ The bridge checks the `location[directory]` in each file request. Automatic acce
 Creating a session on the phone or selecting a folder does not grant file access. The folder picker can still show directory names elsewhere. **Every paired phone can read additional directories listed in `fileRoots`.** These rules apply to direct file access through the bridge. DSH tools follow their own permissions.
 
 Single uploads and reads are limited to 64 MiB. Each message accepts up to 16 attachments or references. Ordinary files share a 64 MiB total limit. JSON requests have a separate 64 MiB limit, including Base64 overhead.
+
+### Notifications
+
+- Once the phone allows notifications, a turn started by a message from the phone sends a native OpenCode Mobile notification when it finishes, fails or is interrupted.
+- Turn on **Always Notify** from the session menu to also be notified for turns started on the computer in that session.
+- Pairing through an HTTPS address (`publicUrl`) lets the bridge exchange encryption keys with the phone, so the session title and result are end-to-end encrypted and tapping the notification opens the session.
+- Over a plain HTTP LAN address OpenCode Mobile cannot exchange notification keys and can only show the generic "OpenCode / New activity" alert. Approvals and questions do not send separate notifications.
+- Notification content travels through the official OpenCode notification relay (`opencode-notify-relay.anomalyco.workers.dev`) and Apple/Google push services. Notification key bindings, pending callbacks and Always Notify state live only in this DSH process; after DSH or plugin restart, re-enable Always Notify as needed and the phone re-registers on a later send.
+
+### Server details
+
+MCP Servers under **Settings → Developer → Server Details** comes from DSH's `mcpManager`; Accounts comes from DSH credential records, DeepSeek sign-in state and configured provider environment variables.
+
+- MCP states map as follows: `connected` is connected; `connecting` / `reconnecting` is pending; `waiting-credentials` / `waiting-authorization` needs authorization; `disabled` / `closed` is off; `failed` shows the DSH error.
+- Connect / Retry on the phone restarts the MCP server. Servers waiting for OAuth sign in through DSH's authorization URL. Disconnect is available only for OAuth MCP servers. A server disabled in DSH must be enabled in DSH settings on the computer.
+- Accounts shows stored credentials (API keys, OAuth grants), DeepSeek sign-in and recognized provider environment variables. Custom providers authenticated only through undeclared environment variables may not appear. A listed account means a credential is stored, not that a model call will succeed.
+
+### Session export
+
+Choose **Markdown** or **JSON** from the session menu. The app calls `GET /api/experimental/session/<id>/export` and builds the file locally. Markdown includes user messages, assistant text and tool calls/output, but not reasoning. JSON contains the complete `{info, messages}` transfer. Files are saved or sent through the system share sheet. Exports contain conversation and tool content, so share them carefully; notification callback URLs are removed from the export data.
 
 ## Configuration
 
@@ -77,10 +100,13 @@ Override the plugin's `config` values in DSH. See [cordis.patch.yml](cordis.patc
 | Pairing fails | Refresh the code. Check Wi-Fi isolation, the advertised address and inbound firewall access to the configured port. |
 | Unauthorized after restart | Scan a new code. Credentials are held in memory. |
 | File preview says the device's password was rejected | The mobile app shows this message for both 401 and 403. Make sure the file is inside an unarchived root-session directory of a registered DSH workspace, or add its directory to `fileRoots`. Scan a new code after restarting or reloading DSH. |
+| The phone does not receive notifications | Make sure the app allows notifications. Ordinary turns need to be started from the phone; for turns started on the computer, enable Always Notify in that session. A plain HTTP address only allows the generic alert. After reloading DSH, scan a new code and re-enable Always Notify if needed. |
+| Accounts in Server Details are incomplete | Accounts maps DSH credential records, DeepSeek sign-in and declared provider environment variables; custom credentials configured another way may not appear. |
+| Session export fails | Make sure plugin 0.4.0 is loaded. The app builds the file and saves it through the system share sheet. |
 | Delete returns 409 | Archive the session while DSH holds its write handle. Retry deletion after the handle is released. |
 | A command or model option is missing | Open a root session in the same directory. Reasoning levels depend on the model provider. |
 
-The bridge cannot start a new shell directly. Compaction requires the DSH compaction service. Session move, undo/redo, voice calls and push notifications are unsupported. Newer features still need full Android and iOS UI testing.
+The bridge cannot start a new shell directly. Compaction requires the DSH compaction service. Session move, undo/redo and voice calls are unsupported. A disabled MCP server must be enabled in DSH on the computer, and non-OAuth MCP servers cannot be disconnected from the phone. Some newer features still need full Android and iOS UI testing.
 
 ## Development
 
@@ -91,7 +117,7 @@ git clone https://github.com/Leon426/dsh-opencode-mobile-bridge.git
 cd dsh-opencode-mobile-bridge
 ```
 
-Run `npm test` from a checkout with Node.js and npm. The four offline checks use temporary folders, mock services and loopback HTTP. They do not need a paired device.
+Run `npm test` from a checkout with Node.js and npm. The six offline checks use temporary folders, mock services and loopback HTTP. They do not need a paired device.
 
 - [Known issues](KNOWN_ISSUES.md) and [verification notes](docs/DETAIL.md) are in Chinese.
 - When [reporting a problem](https://github.com/Leon426/dsh-opencode-mobile-bridge/issues), include versions, steps and HTTP status codes. Redact QR codes, links, credentials, file paths and conversation content.
