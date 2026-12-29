@@ -1,6 +1,10 @@
-# OpenCode 手机桥接 · DeepSeek Harness 插件
+<p align="center">
+  <img src="./icon.svg" width="104" height="104" alt="OpenCode Mobile Bridge">
+</p>
 
-[English](README.md) · **简体中文**
+<h1 align="center">OpenCode 手机桥接 · DeepSeek Harness 插件</h1>
+
+<p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
 用官方 OpenCode Mobile 扫码，就能在手机上继续电脑里的 DeepSeek Harness（DSH）会话。离开电脑后，你仍然可以实时看回复、检查工具调用、追加指令，或处理等待中的权限审批。
 

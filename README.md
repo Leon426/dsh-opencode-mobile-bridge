@@ -1,6 +1,10 @@
-# OpenCode Mobile Bridge for DeepSeek Harness
+<p align="center">
+  <img src="./icon.svg" width="104" height="104" alt="OpenCode Mobile Bridge">
+</p>
 
-**English** · [简体中文](README.zh-CN.md)
+<h1 align="center">OpenCode Mobile Bridge for DeepSeek Harness</h1>
+
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
 Scan a QR code to follow a DeepSeek Harness (DSH) session from the official OpenCode Mobile app. Watch replies stream in, inspect tool calls, send a follow-up, or approve a request while you're away from your desk.
 
