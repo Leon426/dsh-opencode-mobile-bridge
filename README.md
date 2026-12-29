@@ -4,6 +4,12 @@
 
 <h1 align="center">OpenCode Mobile Bridge for DeepSeek Harness</h1>
 
+<p align="center">
+  <a href="https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/latest"><img src="https://img.shields.io/github/v/release/Leon426/dsh-opencode-mobile-bridge?style=flat-square" alt="Latest release"></a>
+  <a href="https://github.com/Leon426/dsh-opencode-mobile-bridge/releases"><img src="https://img.shields.io/github/downloads/Leon426/dsh-opencode-mobile-bridge/total?style=flat-square" alt="Total release downloads"></a>
+  <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&amp;logo=deepseek&amp;logoColor=white" width="121" height="20" alt="powered by dsh"></a>
+</p>
+
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
 Scan a QR code to follow a DeepSeek Harness (DSH) session from the official OpenCode Mobile app. Watch replies stream in, inspect tool calls, send a follow-up, or approve a request while you're away from your desk.
@@ -17,13 +23,8 @@ This community plugin implements part of the OpenCode Mobile V2 protocol. It run
 
 You'll need a computer running DeepSeek Harness and a phone with OpenCode Mobile on the same trusted Wi-Fi. The plugin was tested with DSH `0.4.0-rc.1`. No build or npm install is required.
 
-1. Download and extract the [source ZIP](https://github.com/Leon426/dsh-opencode-mobile-bridge/archive/refs/heads/main.zip), or clone the repository.
-
-   ```sh
-   git clone https://github.com/Leon426/dsh-opencode-mobile-bridge.git
-   ```
-
-2. In DSH, open **Plugins → Add plugin**. Select the extracted or cloned folder containing `package.json` and `cordis.patch.yml`. Enable the plugin and restart DSH if prompted.
+1. Open the [latest release](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/latest). Under **Assets**, download and extract the ZIP whose name starts with `dsh-opencode-mobile-bridge-v`. Skip the auto-generated `Source code` archives. [Download the v0.3.0 plugin ZIP directly](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/download/v0.3.0/dsh-opencode-mobile-bridge-v0.3.0.zip)
+2. In DSH, open **Plugins → Add plugin**. Select the extracted **dsh-opencode-mobile-bridge** folder containing `package.json` and `cordis.patch.yml`. Enable the plugin and restart DSH if prompted.
 3. Open **Plugins → OpenCode mobile bridge → Phone pairing**. In OpenCode Mobile, scan the QR code or paste the pairing link. Each code works once and expires after five minutes by default.
 4. Open an existing conversation and send a short message. The reply should appear on both devices. If the list is empty, send a message in a root session on the computer first.
 
@@ -82,6 +83,13 @@ Override the plugin's `config` values in DSH. See [cordis.patch.yml](cordis.patc
 The bridge cannot start a new shell directly. Compaction requires the DSH compaction service. Session move, undo/redo, voice calls and push notifications are unsupported. Newer features still need full Android and iOS UI testing.
 
 ## Development
+
+To work on the plugin, clone the repository.
+
+```sh
+git clone https://github.com/Leon426/dsh-opencode-mobile-bridge.git
+cd dsh-opencode-mobile-bridge
+```
 
 Run `npm test` from a checkout with Node.js and npm. The four offline checks use temporary folders, mock services and loopback HTTP. They do not need a paired device.
 

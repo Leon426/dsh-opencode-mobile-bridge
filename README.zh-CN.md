@@ -4,6 +4,12 @@
 
 <h1 align="center">OpenCode 手机桥接 · DeepSeek Harness 插件</h1>
 
+<p align="center">
+  <a href="https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/latest"><img src="https://img.shields.io/github/v/release/Leon426/dsh-opencode-mobile-bridge?style=flat-square" alt="Latest release"></a>
+  <a href="https://github.com/Leon426/dsh-opencode-mobile-bridge/releases"><img src="https://img.shields.io/github/downloads/Leon426/dsh-opencode-mobile-bridge/total?style=flat-square" alt="Total release downloads"></a>
+  <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&amp;logo=deepseek&amp;logoColor=white" width="121" height="20" alt="powered by dsh"></a>
+</p>
+
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
 用官方 OpenCode Mobile 扫码，就能在手机上继续电脑里的 DeepSeek Harness（DSH）会话。离开电脑后，你仍然可以实时看回复、检查工具调用、追加指令，或处理等待中的权限审批。
@@ -17,13 +23,8 @@
 
 电脑需要安装 DeepSeek Harness，手机需要安装 OpenCode Mobile。请让两台设备连接同一可信 Wi-Fi。插件已在 DSH `0.4.0-rc.1` 上联调，无需编译或运行 `npm install`。
 
-1. [下载源码 ZIP](https://github.com/Leon426/dsh-opencode-mobile-bridge/archive/refs/heads/main.zip) 并解压，或使用 Git 克隆仓库。
-
-   ```sh
-   git clone https://github.com/Leon426/dsh-opencode-mobile-bridge.git
-   ```
-
-2. 在 DSH 中打开 **插件 → 添加插件**，选择包含 `package.json` 和 `cordis.patch.yml` 的目录。启用插件，如有提示则重启 DSH。
+1. 打开 [最新 Release](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/latest)，在 **Assets** 中下载插件包并解压。请选择以 `dsh-opencode-mobile-bridge-v` 开头的 ZIP，跳过 GitHub 自动生成的 `Source code` 压缩包。[直接下载 v0.3.0 插件 ZIP](https://github.com/Leon426/dsh-opencode-mobile-bridge/releases/download/v0.3.0/dsh-opencode-mobile-bridge-v0.3.0.zip)
+2. 在 DSH 中打开 **插件 → 添加插件**，选择解压后的 **dsh-opencode-mobile-bridge** 文件夹，确认其中包含 `package.json` 和 `cordis.patch.yml`。启用插件，如有提示则重启 DSH。
 3. 打开 **插件 → OpenCode 手机桥接 → 手机配对**，用 OpenCode Mobile 扫码或粘贴配对链接。配对码只能使用一次，默认 5 分钟有效。
 4. 打开一条已有会话，发送一条短消息。手机和电脑上都应能看到回复。如果列表为空，先在电脑端的根会话里发送一条消息。
 
@@ -82,6 +83,13 @@
 插件暂不支持直接启动新 Shell、移动会话、撤销或重做、语音通话和推送通知。压缩会话需要 DSH 启用 `compaction` 服务。部分新功能尚未完成 Android 和 iOS 真机界面验证。
 
 ## 开发与反馈
+
+如需修改代码，请克隆仓库。
+
+```sh
+git clone https://github.com/Leon426/dsh-opencode-mobile-bridge.git
+cd dsh-opencode-mobile-bridge
+```
 
 安装 Node.js 和 npm 后，在仓库根目录运行 `npm test`。四组离线测试使用临时目录、模拟服务和本机回环 HTTP，无需配对手机。
 
